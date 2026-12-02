@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My AI Chat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root,
+        [data-theme="dark"] {
+            --bg-page: #09090b;
+            --bg-header: rgba(9, 9, 11, 0.82);
+            --bg-surface: #141417;
+            --bg-assistant: #18181c;
+            --bg-composer: #141417;
+            --bg-hover: #222228;
+            --border-color: rgba(255, 255, 255, 0.09);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --text-primary: #fafafa;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --accent: #f97316;
+            --accent-hover: #fb923c;
+            --accent-deep: #ea580c;
+            --accent-soft: rgba(249, 115, 22, 0.12);
+            --accent-glow: rgba(249, 115, 22, 0.28);
+            --shadow-composer: 0 12px 36px -8px rgba(0, 0, 0, 0.65);
+            --ambient-glow: radial-gradient(ellipse 70% 45% at 50% 0%, rgba(249, 115, 22, 0.11), transparent 70%);
+        }
+
+        [data-theme="light"] {
+            --bg-page: #fafafa;
+            --bg-header: rgba(250, 250, 250, 0.85);
+            --bg-surface: #ffffff;
+            --bg-assistant: #f4f4f5;
+            --bg-composer: #ffffff;
+            --bg-hover: #f4f4f5;
+            --border-color: rgba(24, 24, 27, 0.09);
+            --border-strong: rgba(24, 24, 27, 0.18);
+            --text-primary: #09090b;
+            --text-secondary: #52525b;
+            --text-muted: #71717a;
+            --accent: #ea580c;
+            --accent-hover: #f97316;
+            --accent-deep: #c2410c;
+            --accent-soft: rgba(234, 88, 12, 0.1);
+            --accent-glow: rgba(234, 88, 12, 0.22);
+            --shadow-composer: 0 10px 30px -10px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.04);
+            --ambient-glow: radial-gradient(ellipse 70% 45% at 50% 0%, rgba(249, 115, 22, 0.08), transparent 70%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-page);
+            background-image: var(--ambient-glow);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* Top Navigation Bar (Genspark-inspired minimal header) */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            width: 100%;
+            background: var(--bg-header);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .topbar-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand-logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            box-shadow: 0 4px 14px -2px var(--accent-glow);
+            flex-shrink: 0;
+        }
+
+        .brand-logo svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .brand-title {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-badge {
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(249, 115, 22, 0.24);
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 13px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .theme-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-strong);
+        }
+
+        .theme-btn:active {
+            transform: scale(0.97);
+        }
+
+        .theme-btn svg {
+            width: 15px;
+            height: 15px;
+            color: var(--accent);
+        }
+
+        /* Show sun in dark mode, moon in light mode */
+        [data-theme="dark"] .icon-moon { display: none; }
+        [data-theme="light"] .icon-sun { display: none; }
+
+        /* Main Centered Chat Workspace */
+        .workspace {
+            flex: 1;
+            width: 100%;
+            max-width: 820px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            padding: 0 20px;
+        }
+
+        #chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 28px 4px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            scroll-behavior: smooth;
+        }
+
+        #chat:empty::before {
+            content: "How can I help you today?";
+            margin: auto;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+            color: var(--text-primary);
+            padding: 24px 32px;
+            border-radius: 20px;
+            background: linear-gradient(180deg, var(--accent-soft), transparent);
+            border: 1px solid var(--border-color);
+        }
+
+        #chat::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #chat::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #chat::-webkit-scrollbar-thumb {
+            background: var(--border-strong);
+            border-radius: 999px;
+        }
+
+        .message {
+            max-width: 82%;
+            padding: 13px 18px;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-word;
+            animation: msgSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+            color: #ffffff;
+            border-bottom-right-radius: 5px;
+            box-shadow: 0 6px 20px -6px var(--accent-glow);
+            font-weight: 450;
+        }
+
+        .assistant {
+            align-self: flex-start;
+            background: var(--bg-assistant);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 5px;
+        }
+
+        /* Bottom Docked Composer (Genspark-style floating input) */
+        .composer-dock {
+            padding: 12px 0 24px;
+            background: linear-gradient(to top, var(--bg-page) 70%, transparent);
+        }
+
+        .composer-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 8px 8px 18px;
+            background: var(--bg-composer);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            box-shadow: var(--shadow-composer);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease;
+        }
+
+        .composer-box:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-composer);
+        }
+
+        #message {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.96rem;
+            padding: 10px 2px;
+        }
+
+        #message::placeholder {
+            color: var(--text-muted);
+        }
+
+        #sendBtn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 14px -2px var(--accent-glow);
+            transition: transform 0.15s ease, filter 0.2s ease, opacity 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        #sendBtn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        #sendBtn:hover:not(:disabled) {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        #sendBtn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        #sendBtn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .composer-hint {
+            text-align: center;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 10px;
+        }
+
+        @keyframes msgSlide {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .topbar-inner {
+                padding: 12px 16px;
+            }
+
+            .workspace {
+                padding: 0 12px;
+            }
+
+            #chat:empty::before {
+                font-size: 1.2rem;
+                padding: 18px 20px;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+
+            .theme-label {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                </div>
+                <h1 class="brand-title">
+                    My AI Chat
+                    <span class="brand-badge">AI</span>
+                </h1>
+            </div>
+
+            <div class="topbar-actions">
+                <button id="themeToggle" class="theme-btn" type="button" onclick="toggleTheme()" aria-label="Toggle dark or light mode">
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <span class="theme-label" id="themeLabel">Light Mode</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="workspace">
+        <div id="chat"></div>
+
+        <div class="composer-dock">
+            <div class="composer-box">
+                <input
+                    type="text"
+                    id="message"
+                    placeholder="Ask anything..."
+                >
+
+                <button id="sendBtn" onclick="sendMessage()">
+                    <span>Send</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </div>
+            <div class="composer-hint">Press Enter to send</div>
+        </div>
+    </main>
+
+    <script>
+
+        // Theme toggle (UI only)
+        function applyTheme(theme) {
+            document.documentElement.setAttribute("data-theme", theme);
+            const label = document.getElementById("themeLabel");
+            if (label) {
+                label.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+            }
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute("data-theme") || "dark";
+            const next = current === "dark" ? "light" : "dark";
+            applyTheme(next);
+            localStorage.setItem("chat-theme", next);
+        }
+
+        applyTheme(localStorage.getItem("chat-theme") || "dark");
+
+        // Store conversation history
+        const messages = [];
+
+        async function sendMessage() {
+
+            const input = document.getElementById("message");
+            const chat = document.getElementById("chat");
+            const button = document.getElementById("sendBtn");
+
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            // Add user message
+            messages.push({
+                role: "user",
+                content: text
+            });
+
+            const userDiv = document.createElement("div");
+            userDiv.className = "message user";
+            userDiv.textContent = "You: " + text;
+            chat.appendChild(userDiv);
+
+            input.value = "";
+            button.disabled = true;
+
+            const loading = document.createElement("div");
+            loading.className = "message assistant";
+            loading.textContent = "AI is thinking...";
+            chat.appendChild(loading);
+
+            try {
+
+                // Send conversation to FastAPI
+                const response = await fetch("/chat", {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        messages: messages
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Request failed");
+                }
+
+                // Display AI response
+                loading.textContent = "AI: " + data.reply;
+
+                // Save AI response for conversation context
+                messages.push({
+                    role: "assistant",
+                    content: data.reply
+                });
+
+            } catch (error) {
+
+                loading.textContent = "Error: " + error.message;
+
+                // Remove failed user message from history
+                messages.pop();
+
+            } finally {
+
+                button.disabled = false;
+                chat.scrollTop = chat.scrollHeight;
+
+            }
+        }
+
+        // Send message using Enter
+        document.getElementById("message")
+            .addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+                    sendMessage();
+                }
+
+            });
+
+    </script>
+
+</body>
+</html>
